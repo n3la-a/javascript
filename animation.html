@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DOM Animations</title>
+<style>
+  body{ font-family:Arial, sans-serif; padding:40px; }
+
+  .box{
+    width:80px; height:80px;
+    background:#3a5a99;
+    margin-bottom:20px;
+    border-radius:6px;
+  }
+
+  /* 1. CSS transition — animates smoothly whenever a property changes */
+  .box-transition{
+    transition: transform 0.4s ease, background 0.4s ease;
+  }
+  .box-transition.moved{
+    transform: translateX(200px);
+    background:#a63d2f;
+  }
+
+  /* 2. CSS keyframe animation — a defined sequence, can loop on its own */
+  @keyframes bounce {
+    0%   { transform: translateY(0); }
+    50%  { transform: translateY(-30px); }
+    100% { transform: translateY(0); }
+  }
+  .box-bounce.bouncing{
+    animation: bounce 0.6s ease infinite;
+  }
+
+  button{ margin-bottom:10px; padding:8px 16px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<h3>1. CSS Transition (triggered by adding a class)</h3>
+<div class="box box-transition" id="box1"></div>
+<button id="move-btn">Move box</button>
+
+<h3>2. CSS Keyframe Animation (start/stop a looping animation)</h3>
+<div class="box box-bounce" id="box2"></div>
+<button id="bounce-btn">Start/stop bounce</button>
+
+<h3>3. JavaScript-driven animation (no CSS animation at all)</h3>
+<div class="box" id="box3" style="position:relative; left:0;"></div>
+<button id="slide-btn">Slide with JS</button>
+
+<script>
+const box1 = document.getElementById('box1');
+document.getElementById('move-btn').addEventListener('click', () => {
+  box1.classList.toggle('moved');
+});
+
+const box2 = document.getElementById('box2');
+document.getElementById('bounce-btn').addEventListener('click', () => {
+  box2.classList.toggle('bouncing');
+});
+
+const box3 = document.getElementById('box3');
+let position = 0;
+let sliding = false;
+
+function slideStep() {
+  if (!sliding) return;          // stop the loop once sliding is turned off
+
+  position += 3;                 // move 3px per frame
+  box3.style.left = position + 'px';
+
+  if (position >= 300) {         // reverse direction at the edges
+    sliding = 'reverse';
+  }
+  if (position <= 0 && sliding === 'reverse') {
+    sliding = true;
+  }
+
+  requestAnimationFrame(slideStep);  
+}
+
+document.getElementById('slide-btn').addEventListener('click', () => {
+  sliding = !sliding;
+  if (sliding) requestAnimationFrame(slideStep);
+});
+</script>
+
+</body>
+</html>
